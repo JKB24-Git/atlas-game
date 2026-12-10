@@ -676,7 +676,7 @@ button {
 }
 
 .map.is-playing .land.is-missed:hover {
-  fill: rgba(var(--miss-rgb, 251, 191, 36), 0.46);
+  fill: rgba(var(--miss-rgb, 251, 191, 36), 0.52);
   stroke: rgba(var(--miss-rgb, 251, 191, 36), 1);
   cursor: pointer;
 }
@@ -702,7 +702,7 @@ button {
 
 /* Wrong pick: stays on the map, yellow at the first click, red after more. */
 .map .land.is-missed {
-  fill: rgba(var(--miss-rgb, 251, 191, 36), 0.28);
+  fill: rgba(var(--miss-rgb, 251, 191, 36), 0.34);
   stroke: rgba(var(--miss-rgb, 251, 191, 36), 0.95);
   stroke-width: 1;
 }
@@ -712,7 +712,7 @@ button {
     fill: rgba(var(--miss-rgb, 251, 191, 36), 0.8);
   }
   100% {
-    fill: rgba(var(--miss-rgb, 251, 191, 36), 0.28);
+    fill: rgba(var(--miss-rgb, 251, 191, 36), 0.34);
   }
 }
 
