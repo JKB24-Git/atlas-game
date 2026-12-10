@@ -16,13 +16,19 @@ const CONTINENT_VIEWS = {
 const MIN_WIDTH = 0.9;
 const MAX_WIDTH = 380;
 
-// A wrong pick turns yellow at the first click and red after a few more.
-const MISS_YELLOW = [251, 191, 36];
-const MISS_RED = [244, 63, 94];
+// A wrong pick glows red for a moment. The country you find keeps a colour
+// that shows how many tries you needed: green, then yellow, then red.
+const FOUND_GREEN = [52, 211, 153];
+const FOUND_YELLOW = [251, 191, 36];
+const FOUND_RED = [244, 63, 94];
 
-function missRgb(level) {
+function foundRgb(level) {
   const k = Math.max(0, Math.min(1, level));
-  return MISS_YELLOW.map((from, i) => Math.round(from + (MISS_RED[i] - from) * k)).join(', ');
+  const low = k <= 0.5;
+  const from = low ? FOUND_GREEN : FOUND_YELLOW;
+  const to = low ? FOUND_YELLOW : FOUND_RED;
+  const f = low ? k * 2 : (k - 0.5) * 2;
+  return from.map((v, i) => Math.round(v + (to[i] - v) * f)).join(', ');
 }
 
 function mercY(lat) {
@@ -560,37 +566,39 @@ export function createMap(svg, countries, handlers = {}) {
     setInteractive(on) {
       svg.classList.toggle('is-playing', !!on);
     },
-    markCorrect(id) {
+    // level 0 = clean find (green), 0.5 = hinted (yellow), 1 = many tries (red).
+    markCorrect(id, level = 0) {
       const s = shapes.get(id);
       if (!s) return;
-      s.land.classList.remove('is-hinted', 'is-missed', 'is-tapped');
-      s.marker?.classList.remove('is-hinted', 'is-missed', 'is-tapped');
-      s.land.classList.add('is-correct');
-      s.marker?.classList.add('is-correct');
+      const rgb = foundRgb(level);
+      for (const node of [s.land, s.marker]) {
+        if (!node) continue;
+        clearTimeout(node._missTimer);
+        clearTimeout(node._tapTimer);
+        node.classList.remove('is-hinted', 'is-missed', 'is-tapped');
+        node.style.setProperty('--found-rgb', rgb);
+        node.classList.add('is-correct');
+      }
       if (hintId === id) hintId = null;
       updateHintArrow();
       const country = data.get(id);
       if (country) this.showLabel(country);
     },
-    // level 0 = yellow (first wrong click), 1 = red (many wrong clicks).
-    // A country keeps the strongest colour it got in this round.
-    markWrong(id, level = 0) {
+    // A wrong pick glows red for a short moment, then the map is clean again.
+    markWrong(id) {
       const s = shapes.get(id);
       if (!s) return;
-      const previous = Number(s.land.dataset.missLevel ?? -1);
-      const value = Math.min(1, Math.max(previous, level));
-      const rgb = missRgb(value);
       for (const node of [s.land, s.marker]) {
         if (!node) continue;
-        node.style.setProperty('--miss-rgb', rgb);
-        node.dataset.missLevel = value.toFixed(2);
         node.classList.add('is-missed');
         // pulse again when the same country is clicked more than once
         node.classList.remove('is-tapped');
         void node.getBoundingClientRect();
         node.classList.add('is-tapped');
         clearTimeout(node._tapTimer);
+        clearTimeout(node._missTimer);
         node._tapTimer = setTimeout(() => node.classList.remove('is-tapped'), 520);
+        node._missTimer = setTimeout(() => node.classList.remove('is-missed'), 1100);
       }
     },
     hint(id) {
@@ -603,12 +611,16 @@ export function createMap(svg, countries, handlers = {}) {
     },
     clearMarks() {
       for (const [, s] of shapes) {
+        clearTimeout(s.land._missTimer);
+        clearTimeout(s.land._tapTimer);
+        if (s.marker) {
+          clearTimeout(s.marker._missTimer);
+          clearTimeout(s.marker._tapTimer);
+        }
         s.land.classList.remove('is-correct', 'is-hinted', 'is-missed', 'is-tapped');
         s.marker?.classList.remove('is-correct', 'is-hinted', 'is-missed', 'is-tapped');
-        s.land.style.removeProperty('--miss-rgb');
-        s.marker?.style.removeProperty('--miss-rgb');
-        delete s.land.dataset.missLevel;
-        if (s.marker) delete s.marker.dataset.missLevel;
+        s.land.style.removeProperty('--found-rgb');
+        s.marker?.style.removeProperty('--found-rgb');
       }
       hintId = null;
       updateHintArrow();

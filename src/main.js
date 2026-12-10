@@ -486,7 +486,8 @@ function handleCorrect(country) {
   const clean = state.wrongOnTarget === 0 && !state.hinted;
   if (!clean) state.missed.add(country.id);
 
-  state.map.markCorrect(country.id);
+  // The found country keeps a colour for the number of tries it needed.
+  state.map.markCorrect(country.id, state.hinted ? 0.5 : Math.min(1, state.wrongOnTarget / 4));
   flashHue('good');
   animatePromptState('right');
   if (clean) {
@@ -507,8 +508,8 @@ function handleCorrect(country) {
 function handleWrong(country) {
   state.wrongOnTarget += 1;
   state.streak = 0;
-  // One wrong click: yellow. More wrong clicks on the same name: it turns red.
-  state.map.markWrong(country.id, Math.min(1, (state.wrongOnTarget - 1) / 3));
+  // A wrong pick glows red and then goes away again.
+  state.map.markWrong(country.id);
   flashHue('bad');
   animatePromptState('wrong');
   showToast(t('toastWrong', countryName(country)));

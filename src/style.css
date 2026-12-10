@@ -670,14 +670,14 @@ button {
 
 /* A marked country keeps its green, red or yellow colour when hovered. */
 .map.is-playing .land.is-correct:hover {
-  fill: rgba(52, 211, 153, 0.44);
-  stroke: #d1fae5;
+  fill: rgba(var(--found-rgb, 52, 211, 153), 0.44);
+  stroke: rgba(var(--found-rgb, 52, 211, 153), 1);
   cursor: pointer;
 }
 
 .map.is-playing .land.is-missed:hover {
-  fill: rgba(var(--miss-rgb, 251, 191, 36), 0.52);
-  stroke: rgba(var(--miss-rgb, 251, 191, 36), 1);
+  fill: rgba(244, 63, 94, 0.52);
+  stroke: rgba(244, 63, 94, 1);
   cursor: pointer;
 }
 
@@ -695,24 +695,26 @@ button {
   cursor: pointer;
 }
 
+/* The found country stays marked. Its colour shows how many tries it took. */
 .map .land.is-correct {
-  fill: rgba(52, 211, 153, 0.26);
-  stroke: rgba(110, 231, 183, 0.9);
+  fill: rgba(var(--found-rgb, 52, 211, 153), 0.3);
+  stroke: rgba(var(--found-rgb, 52, 211, 153), 0.95);
+  stroke-width: 1;
 }
 
-/* Wrong pick: stays on the map, yellow at the first click, red after more. */
+/* Wrong pick: a short red glow that fades away by itself. */
 .map .land.is-missed {
-  fill: rgba(var(--miss-rgb, 251, 191, 36), 0.34);
-  stroke: rgba(var(--miss-rgb, 251, 191, 36), 0.95);
+  fill: rgba(244, 63, 94, 0.36);
+  stroke: rgba(244, 63, 94, 0.95);
   stroke-width: 1;
 }
 
 @keyframes miss-tap {
   0% {
-    fill: rgba(var(--miss-rgb, 251, 191, 36), 0.8);
+    fill: rgba(244, 63, 94, 0.85);
   }
   100% {
-    fill: rgba(var(--miss-rgb, 251, 191, 36), 0.34);
+    fill: rgba(244, 63, 94, 0.36);
   }
 }
 
@@ -762,13 +764,13 @@ button {
 }
 
 .map.is-playing .marker.is-correct:hover {
-  fill: rgba(110, 231, 183, 0.95);
+  fill: rgba(var(--found-rgb, 110, 231, 183), 0.95);
   stroke: #eafff8;
 }
 
 .map.is-playing .marker.is-missed:hover {
-  fill: rgba(var(--miss-rgb, 251, 191, 36), 1);
-  stroke: #fff7e6;
+  fill: rgba(244, 63, 94, 1);
+  stroke: #ffe4e6;
 }
 
 .map.is-playing .marker.is-hinted:hover {
@@ -785,22 +787,23 @@ button {
 }
 
 .map .marker.is-correct {
-  fill: rgba(52, 211, 153, 0.7);
-  stroke: rgba(190, 255, 226, 0.9);
+  fill: rgba(var(--found-rgb, 52, 211, 153), 0.85);
+  stroke: rgba(var(--found-rgb, 52, 211, 153), 1);
+  stroke-width: 0.9;
 }
 
 .map .marker.is-missed {
-  fill: rgba(var(--miss-rgb, 251, 191, 36), 0.85);
-  stroke: rgba(var(--miss-rgb, 251, 191, 36), 1);
+  fill: rgba(244, 63, 94, 0.9);
+  stroke: rgba(244, 63, 94, 1);
   stroke-width: 0.9;
 }
 
 @keyframes marker-miss-tap {
   0% {
-    fill: rgba(var(--miss-rgb, 251, 191, 36), 1);
+    fill: rgba(244, 63, 94, 1);
   }
   100% {
-    fill: rgba(var(--miss-rgb, 251, 191, 36), 0.85);
+    fill: rgba(244, 63, 94, 0.9);
   }
 }
 
