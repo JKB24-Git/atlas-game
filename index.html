@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Atlas — find the country</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307101c'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%235eead4' stroke-width='1.6'/%3E%3Cpath d='M7.5 16h17M16 7.5c3.2 2.4 3.2 14.6 0 17M16 7.5c-3.2 2.4-3.2 14.6 0 17' fill='none' stroke='%235eead4' stroke-width='1.1' opacity='.7'/%3E%3C/svg%3E"
+    />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <button class="brand" id="brand" type="button" aria-label="Atlas home" data-i18n-aria="brandHome">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="8.4" stroke="currentColor" stroke-width="1.4" />
+              <path d="M3.8 12h16.4M12 3.6c3.1 2.3 3.1 14.5 0 16.8M12 3.6c-3.1 2.3-3.1 14.5 0 16.8" stroke="currentColor" stroke-width="1" opacity=".65" />
+            </svg>
+          </span>
+          <span class="brand-name">Atlas</span>
+        </button>
+
+        <div class="topbar-center" id="topbar-center"></div>
+
+        <button class="lang-toggle" id="lang-toggle" type="button" aria-label="Auf Deutsch wechseln">DE</button>
+
+        <div class="topbar-right" id="topbar-right"></div>
+      </header>
+
+      <main class="main" id="main">
+        <!-- ============ HOME ============ -->
+        <section class="screen screen-home is-active" id="screen-home">
+          <div class="home-glow" aria-hidden="true"></div>
+          <div class="home">
+            <div class="hero">
+              <p class="eyebrow" data-i18n="heroEyebrow">Geography practice</p>
+              <h1 class="hero-title" data-i18n="heroTitle">Find the country.</h1>
+              <p class="hero-lede" data-i18n="heroLede">
+                Pick a continent, then click each country on the map. After a round, drill the ones
+                you missed as often as you like.
+              </p>
+            </div>
+
+            <div class="world-card" id="world-card" role="button" tabindex="0">
+              <span class="world-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="8.4" stroke="currentColor" stroke-width="1.4" />
+                  <path d="M3.8 12h16.4M12 3.6c3.1 2.3 3.1 14.5 0 16.8M12 3.6c-3.1 2.3-3.1 14.5 0 16.8" stroke="currentColor" stroke-width="1" opacity=".65" />
+                </svg>
+              </span>
+              <div class="world-body">
+                <p class="world-eyebrow" data-i18n="worldEyebrow">Worldwide</p>
+                <h2 class="world-title" data-i18n="worldTitle">The whole world</h2>
+                <p class="world-lede" data-i18n="worldLede">
+                  The 150 countries with the most people, plus the 20 biggest by area.
+                </p>
+              </div>
+              <div class="world-side">
+                <span class="world-count" id="world-count"></span>
+                <div class="card-bar world-bar"><i id="world-bar"></i></div>
+                <button class="card-practice" id="world-practice" type="button" hidden></button>
+              </div>
+            </div>
+
+            <div class="continent-grid" id="continent-grid"></div>
+
+            <div class="home-footer">
+              <span class="home-progress" id="home-progress" data-i18n="loading">Loading countries…</span>
+              <button class="text-btn" id="reset-progress" type="button" data-i18n="reset">Reset progress</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ GAME ============ -->
+        <section class="screen screen-game" id="screen-game" hidden>
+          <div class="stage" id="stage">
+            <svg class="map" id="map" role="application" aria-label="Map of countries. Click the country that matches the name." data-i18n-aria="mapAria"></svg>
+
+            <div class="prompt" id="prompt" aria-live="polite">
+              <p class="prompt-eyebrow" id="prompt-eyebrow">Find on the map</p>
+              <h1 class="prompt-name" id="prompt-name">—</h1>
+              <p class="prompt-feedback" id="prompt-feedback"></p>
+              <div class="prompt-progress">
+                <div class="prompt-bar"><i id="prompt-bar"></i></div>
+                <span class="prompt-counter" id="prompt-counter">0 / 0</span>
+              </div>
+            </div>
+
+            <div class="map-tools">
+              <button class="icon-btn" id="zoom-in" type="button" aria-label="Zoom in" data-i18n-aria="zoomIn">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
+              </button>
+              <button class="icon-btn" id="zoom-out" type="button" aria-label="Zoom out" data-i18n-aria="zoomOut">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /></svg>
+              </button>
+              <button class="icon-btn" id="zoom-reset" type="button" aria-label="Fit continent" data-i18n-aria="fitContinent">
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M6 2.5H2.5V6M10 2.5h3.5V6M6 13.5H2.5V10M10 13.5h3.5V10" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="map-tip" id="map-tip" data-i18n="mapTip">Scroll to zoom · drag to pan</div>
+            <div class="toast" id="toast" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <!-- ============ RESULTS ============ -->
+        <section class="screen screen-results" id="screen-results" hidden>
+          <div class="result-card" id="result-card">
+            <p class="eyebrow" id="res-eyebrow">Round complete</p>
+            <h1 class="result-title" id="res-title">—</h1>
+            <p class="result-sub" id="res-sub"></p>
+
+            <div class="stat-row" id="res-stats"></div>
+
+            <div class="missed-block" id="missed-block" hidden>
+              <p class="missed-label" data-i18n="stillToLearn">Still to learn</p>
+              <ul class="chips" id="res-chips"></ul>
+            </div>
+
+            <div class="result-actions" id="res-actions"></div>
+          </div>
+        </section>
+      </main>
+      <div class="flash" id="flash" aria-hidden="true"></div>
+    </div>
+  </body>
+</html>

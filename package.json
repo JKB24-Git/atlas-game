@@ -1,0 +1,15 @@
+{
+  "name": "atlas-guessing-game",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "data": "python scripts/build-data.py"
+  },
+  "devDependencies": {
+    "vite": "^5.4.10"
+  }
+}
