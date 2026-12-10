@@ -16,6 +16,15 @@ const CONTINENT_VIEWS = {
 const MIN_WIDTH = 0.9;
 const MAX_WIDTH = 380;
 
+// A wrong pick turns yellow at the first click and red after a few more.
+const MISS_YELLOW = [251, 191, 36];
+const MISS_RED = [244, 63, 94];
+
+function missRgb(level) {
+  const k = Math.max(0, Math.min(1, level));
+  return MISS_YELLOW.map((from, i) => Math.round(from + (MISS_RED[i] - from) * k)).join(', ');
+}
+
 function mercY(lat) {
   const l = Math.max(-MERC_LAT, Math.min(MERC_LAT, lat));
   return -(180 / Math.PI) * Math.log(Math.tan(Math.PI / 4 + (l * Math.PI) / 360));
@@ -554,8 +563,8 @@ export function createMap(svg, countries, handlers = {}) {
     markCorrect(id) {
       const s = shapes.get(id);
       if (!s) return;
-      s.land.classList.remove('is-hinted');
-      s.marker?.classList.remove('is-hinted');
+      s.land.classList.remove('is-hinted', 'is-missed', 'is-tapped');
+      s.marker?.classList.remove('is-hinted', 'is-missed', 'is-tapped');
       s.land.classList.add('is-correct');
       s.marker?.classList.add('is-correct');
       if (hintId === id) hintId = null;
@@ -563,20 +572,26 @@ export function createMap(svg, countries, handlers = {}) {
       const country = data.get(id);
       if (country) this.showLabel(country);
     },
-    markWrong(id) {
+    // level 0 = yellow (first wrong click), 1 = red (many wrong clicks).
+    // A country keeps the strongest colour it got in this round.
+    markWrong(id, level = 0) {
       const s = shapes.get(id);
       if (!s) return;
-      s.land.classList.remove('is-wrong');
-      s.marker?.classList.remove('is-wrong');
-      // force the class to restart if the same country is clicked twice
-      void s.land.getBoundingClientRect();
-      s.land.classList.add('is-wrong');
-      s.marker?.classList.add('is-wrong');
-      clearTimeout(s.land._wrongTimer);
-      s.land._wrongTimer = setTimeout(() => {
-        s.land.classList.remove('is-wrong');
-        s.marker?.classList.remove('is-wrong');
-      }, 760);
+      const previous = Number(s.land.dataset.missLevel ?? -1);
+      const value = Math.min(1, Math.max(previous, level));
+      const rgb = missRgb(value);
+      for (const node of [s.land, s.marker]) {
+        if (!node) continue;
+        node.style.setProperty('--miss-rgb', rgb);
+        node.dataset.missLevel = value.toFixed(2);
+        node.classList.add('is-missed');
+        // pulse again when the same country is clicked more than once
+        node.classList.remove('is-tapped');
+        void node.getBoundingClientRect();
+        node.classList.add('is-tapped');
+        clearTimeout(node._tapTimer);
+        node._tapTimer = setTimeout(() => node.classList.remove('is-tapped'), 520);
+      }
     },
     hint(id) {
       const s = shapes.get(id);
@@ -588,8 +603,12 @@ export function createMap(svg, countries, handlers = {}) {
     },
     clearMarks() {
       for (const [, s] of shapes) {
-        s.land.classList.remove('is-correct', 'is-wrong', 'is-hinted');
-        s.marker?.classList.remove('is-correct', 'is-wrong', 'is-hinted');
+        s.land.classList.remove('is-correct', 'is-hinted', 'is-missed', 'is-tapped');
+        s.marker?.classList.remove('is-correct', 'is-hinted', 'is-missed', 'is-tapped');
+        s.land.style.removeProperty('--miss-rgb');
+        s.marker?.style.removeProperty('--miss-rgb');
+        delete s.land.dataset.missLevel;
+        if (s.marker) delete s.marker.dataset.missLevel;
       }
       hintId = null;
       updateHintArrow();

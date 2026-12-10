@@ -661,7 +661,7 @@ button {
   shape-rendering: geometricPrecision;
 }
 
-.map.is-playing .land:hover:not(.is-correct):not(.is-wrong):not(.is-hinted) {
+.map.is-playing .land:hover:not(.is-correct):not(.is-hinted):not(.is-missed) {
   fill: var(--land-hover);
   stroke: var(--land-line-hover);
   stroke-width: 1.1;
@@ -675,9 +675,9 @@ button {
   cursor: pointer;
 }
 
-.map.is-playing .land.is-wrong:hover {
-  fill: rgba(251, 113, 133, 0.46);
-  stroke: #fecdd3;
+.map.is-playing .land.is-missed:hover {
+  fill: rgba(var(--miss-rgb, 251, 191, 36), 0.46);
+  stroke: rgba(var(--miss-rgb, 251, 191, 36), 1);
   cursor: pointer;
 }
 
@@ -700,9 +700,24 @@ button {
   stroke: rgba(110, 231, 183, 0.9);
 }
 
-.map .land.is-wrong {
-  fill: rgba(251, 113, 133, 0.3);
-  stroke: var(--bad);
+/* Wrong pick: stays on the map, yellow at the first click, red after more. */
+.map .land.is-missed {
+  fill: rgba(var(--miss-rgb, 251, 191, 36), 0.28);
+  stroke: rgba(var(--miss-rgb, 251, 191, 36), 0.95);
+  stroke-width: 1;
+}
+
+@keyframes miss-tap {
+  0% {
+    fill: rgba(var(--miss-rgb, 251, 191, 36), 0.8);
+  }
+  100% {
+    fill: rgba(var(--miss-rgb, 251, 191, 36), 0.28);
+  }
+}
+
+.map .land.is-tapped {
+  animation: miss-tap 480ms ease-out;
 }
 
 @keyframes hint-pulse {
@@ -741,7 +756,7 @@ button {
   transition: fill 170ms ease, stroke 170ms ease;
 }
 
-.map.is-playing .marker:hover:not(.is-correct):not(.is-wrong):not(.is-hinted) {
+.map.is-playing .marker:hover:not(.is-correct):not(.is-hinted):not(.is-missed) {
   fill: #3f6f8f;
   stroke: #cfeeff;
 }
@@ -751,9 +766,9 @@ button {
   stroke: #eafff8;
 }
 
-.map.is-playing .marker.is-wrong:hover {
-  fill: rgba(253, 164, 175, 0.95);
-  stroke: #fff1f2;
+.map.is-playing .marker.is-missed:hover {
+  fill: rgba(var(--miss-rgb, 251, 191, 36), 1);
+  stroke: #fff7e6;
 }
 
 .map.is-playing .marker.is-hinted:hover {
@@ -774,9 +789,23 @@ button {
   stroke: rgba(190, 255, 226, 0.9);
 }
 
-.map .marker.is-wrong {
-  fill: rgba(251, 113, 133, 0.85);
-  stroke: #ffd9df;
+.map .marker.is-missed {
+  fill: rgba(var(--miss-rgb, 251, 191, 36), 0.85);
+  stroke: rgba(var(--miss-rgb, 251, 191, 36), 1);
+  stroke-width: 0.9;
+}
+
+@keyframes marker-miss-tap {
+  0% {
+    fill: rgba(var(--miss-rgb, 251, 191, 36), 1);
+  }
+  100% {
+    fill: rgba(var(--miss-rgb, 251, 191, 36), 0.85);
+  }
+}
+
+.map .marker.is-tapped {
+  animation: marker-miss-tap 480ms ease-out;
 }
 
 .map .marker.is-hinted {

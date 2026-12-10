@@ -507,7 +507,8 @@ function handleCorrect(country) {
 function handleWrong(country) {
   state.wrongOnTarget += 1;
   state.streak = 0;
-  state.map.markWrong(country.id);
+  // One wrong click: yellow. More wrong clicks on the same name: it turns red.
+  state.map.markWrong(country.id, Math.min(1, (state.wrongOnTarget - 1) / 3));
   flashHue('bad');
   animatePromptState('wrong');
   showToast(t('toastWrong', countryName(country)));
