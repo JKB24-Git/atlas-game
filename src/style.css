@@ -661,10 +661,28 @@ button {
   shape-rendering: geometricPrecision;
 }
 
-.map.is-playing .land:hover {
+.map.is-playing .land:hover:not(.is-correct):not(.is-wrong):not(.is-hinted) {
   fill: var(--land-hover);
   stroke: var(--land-line-hover);
   stroke-width: 1.1;
+  cursor: pointer;
+}
+
+/* A marked country keeps its green, red or yellow colour when hovered. */
+.map.is-playing .land.is-correct:hover {
+  fill: rgba(52, 211, 153, 0.44);
+  stroke: #d1fae5;
+  cursor: pointer;
+}
+
+.map.is-playing .land.is-wrong:hover {
+  fill: rgba(251, 113, 133, 0.46);
+  stroke: #fecdd3;
+  cursor: pointer;
+}
+
+.map.is-playing .land.is-hinted:hover {
+  fill: rgba(251, 191, 36, 0.36);
   cursor: pointer;
 }
 
@@ -723,9 +741,24 @@ button {
   transition: fill 170ms ease, stroke 170ms ease;
 }
 
-.map.is-playing .marker:hover {
+.map.is-playing .marker:hover:not(.is-correct):not(.is-wrong):not(.is-hinted) {
   fill: #3f6f8f;
   stroke: #cfeeff;
+}
+
+.map.is-playing .marker.is-correct:hover {
+  fill: rgba(110, 231, 183, 0.95);
+  stroke: #eafff8;
+}
+
+.map.is-playing .marker.is-wrong:hover {
+  fill: rgba(253, 164, 175, 0.95);
+  stroke: #fff1f2;
+}
+
+.map.is-playing .marker.is-hinted:hover {
+  fill: #fcd34d;
+  stroke: #fff8e1;
 }
 
 .map .marker-hit {
@@ -778,8 +811,34 @@ button {
   stroke: rgba(3, 10, 18, 0.7);
   stroke-width: 0.9;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.6));
+  paint-order: stroke;
   animation: arrow-pulse 1.1s ease-in-out infinite;
+}
+
+/* Keep pan and zoom smooth: no transitions, fine outlines or running
+   animations while the user moves the map. */
+.map.is-interacting .land,
+.map.is-interacting .marker {
+  transition: none;
+}
+
+.map.is-interacting .land {
+  shape-rendering: optimizeSpeed;
+}
+
+.map.is-interacting .land.is-hinted,
+.map.is-interacting .hint-arrow path {
+  animation: none;
+}
+
+.map.is-interacting .label {
+  display: none;
+}
+
+.map.is-dragging .land,
+.map.is-dragging .hit,
+.map.is-dragging .marker-hit {
+  pointer-events: none;
 }
 
 @keyframes arrow-pulse {

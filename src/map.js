@@ -105,7 +105,7 @@ export function createMap(svg, countries, handlers = {}) {
   const grat = el('g', { class: 'grat' });
   const labels = el('g', { class: 'labels' });
   const arrow = el('g', { class: 'hint-arrow', display: 'none' });
-  arrow.appendChild(el('path', { d: 'M0 -9 L7 5 L0 1.5 L-7 5 Z' }));
+  arrow.appendChild(el('path', { d: 'M0 -13 L10 7 L0 2.2 L-10 7 Z' }));
   const layers = new Map(); // continent -> { hits, land, markers, hitsGroup, landGroup }
   const shapes = new Map(); // id -> { land, marker, markerHit, hit }
   const data = new Map();
@@ -212,15 +212,18 @@ export function createMap(svg, countries, handlers = {}) {
 
   // --- viewport ----------------------------------------------------------
   const view = { cx: 0, cy: 0, w: 360 };
-  let rect = { width: 1000, height: 620 };
+  let rect = { width: 1000, height: 620, left: 0, top: 0 };
   let animation = null;
   let currentContinent = null;
   let labelBase = 360; // view width at continent fit: the reference for label size
   let hintId = null;
+  let lastMarkerPx = 0;
 
   function measure() {
     const r = svg.getBoundingClientRect();
-    if (r.width > 4 && r.height > 4) rect = { width: r.width, height: r.height };
+    if (r.width > 4 && r.height > 4) {
+      rect = { width: r.width, height: r.height, left: r.left, top: r.top };
+    }
     return rect;
   }
 
@@ -272,7 +275,7 @@ export function createMap(svg, countries, handlers = {}) {
     const angle = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
     arrow.setAttribute(
       'transform',
-      `translate(${num(ax)} ${num(ay)}) rotate(${num(angle)}) scale(${(unit * 1.3).toFixed(3)})`
+      `translate(${num(ax)} ${num(ay)}) rotate(${num(angle)}) scale(${(unit * 1.7).toFixed(3)})`
     );
     arrow.setAttribute('display', '');
   }
@@ -286,7 +289,10 @@ export function createMap(svg, countries, handlers = {}) {
       )} ${h.toFixed(3)}`
     );
     const px = view.w / Math.max(1, rect.width);
-    for (const node of markerNodes) node.setAttribute('r', (3.4 * px).toFixed(3));
+    if (px !== lastMarkerPx) {
+      lastMarkerPx = px;
+      for (const node of markerNodes) node.setAttribute('r', (3.4 * px).toFixed(3));
+    }
     for (const node of labels.childNodes) styleLabel(node);
     updateHintArrow();
   }
@@ -358,16 +364,14 @@ export function createMap(svg, countries, handlers = {}) {
 
   // --- interaction -------------------------------------------------------
   const localPoint = (clientX, clientY) => {
-    const r = svg.getBoundingClientRect();
     const h = viewHeight();
     return {
-      x: view.cx - view.w / 2 + ((clientX - r.left) / Math.max(1, r.width)) * view.w,
-      y: view.cy - h / 2 + ((clientY - r.top) / Math.max(1, r.height)) * h,
+      x: view.cx - view.w / 2 + ((clientX - rect.left) / Math.max(1, rect.width)) * view.w,
+      y: view.cy - h / 2 + ((clientY - rect.top) / Math.max(1, rect.height)) * h,
     };
   };
 
   function zoomAt(factor, clientX, clientY, animate = false) {
-    measure();
     stopAnimation();
     const anchor = localPoint(clientX, clientY);
     const nextW = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, view.w * factor));
@@ -394,10 +398,48 @@ export function createMap(svg, countries, handlers = {}) {
   let suppressClick = false;
   let pressedId = null;
 
+  // Pan and zoom change the viewbox, so the browser repaints the whole map.
+  // Coalesce the updates into one per frame and drop the costly paint effects
+  // while the user is moving, so dragging stays smooth.
+  let frameHandle = 0;
+  let interactTimer = 0;
+  let pendingZoom = 1;
+  let pendingZoomPoint = null;
+
+  function beginInteract() {
+    svg.classList.add('is-interacting');
+    clearTimeout(interactTimer);
+  }
+
+  function endInteractSoon() {
+    clearTimeout(interactTimer);
+    interactTimer = setTimeout(() => {
+      svg.classList.remove('is-interacting');
+      applyView();
+    }, 160);
+  }
+
+  function scheduleApply() {
+    if (frameHandle) return;
+    frameHandle = requestAnimationFrame(() => {
+      frameHandle = 0;
+      if (pendingZoom !== 1 && pendingZoomPoint) {
+        const factor = pendingZoom;
+        const point = pendingZoomPoint;
+        pendingZoom = 1;
+        pendingZoomPoint = null;
+        zoomAt(factor, point.x, point.y);
+        return;
+      }
+      applyView();
+    });
+  }
+
   svg.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;
     measure();
     stopAnimation();
+    beginInteract();
     pointer = {
       x: event.clientX,
       y: event.clientY,
@@ -423,11 +465,10 @@ export function createMap(svg, countries, handlers = {}) {
       if (!svg.hasPointerCapture(event.pointerId)) svg.setPointerCapture(event.pointerId);
     }
     if (!pointer.moved) return;
-    const r = svg.getBoundingClientRect();
-    const px = view.w / Math.max(1, r.width);
+    const px = view.w / Math.max(1, rect.width);
     view.cx = pointer.cx - dx * px;
     view.cy = pointer.cy - dy * px;
-    applyView();
+    scheduleApply();
   });
 
   const endPointer = () => {
@@ -439,6 +480,7 @@ export function createMap(svg, countries, handlers = {}) {
     pointer = null;
     dragged = false;
     svg.classList.remove('is-dragging');
+    endInteractSoon();
     setTimeout(() => (suppressClick = false), 0);
   };
 
@@ -449,8 +491,13 @@ export function createMap(svg, countries, handlers = {}) {
     'wheel',
     (event) => {
       event.preventDefault();
+      beginInteract();
+      measure();
       const factor = Math.exp(event.deltaY * 0.0016);
-      zoomAt(factor, event.clientX, event.clientY);
+      pendingZoom *= factor;
+      pendingZoomPoint = { x: event.clientX, y: event.clientY };
+      scheduleApply();
+      endInteractSoon();
     },
     { passive: false }
   );
